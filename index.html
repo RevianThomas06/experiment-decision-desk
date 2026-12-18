@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment Decision Desk</title><style>*{box-sizing:border-box}:root{color-scheme:dark;--bg:#101018;--panel:#1a1a27;--line:#303046;--fg:#eeedf8;--muted:#adacc3;--accent:#c2b2ff;--mint:#9eefd0;--amber:#ffd88a}body{margin:0;background:radial-gradient(1000px 720px at 80% -20%,#352859 0,transparent 64%),var(--bg);color:var(--fg);font:15px system-ui}main{max-width:1100px;margin:auto;padding:36px 18px 66px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}h1{font-size:clamp(37px,8vw,74px);line-height:1;letter-spacing:-.065em;margin:8px 0 12px}h2{font-size:21px;margin:0 0 12px}p{margin:8px 0;line-height:1.45}.pre{font-size:11px;letter-spacing:.18em;font-weight:850;color:var(--accent)}.muted,.lead{color:var(--muted)}.lead{font-size:16px;max-width:620px}.pill{padding:7px 10px;border:1px solid #494662;border-radius:99px;color:var(--muted);font-size:11px;white-space:nowrap;align-self:flex-start}.panel{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;margin-top:14px}button,input{font:inherit;color:inherit;border:1px solid #53516f;background:#252439;border-radius:9px;padding:9px 11px}button{cursor:pointer;font-weight:720}button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:#211735}button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;flex-wrap:wrap;gap:7px;align-items:end}.source{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px}label{display:grid;gap:4px;font-size:12px;font-weight:720}input[type=number]{width:106px}input[type=file]{max-width:100%}.decision{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:#272343}.decision strong{font-size:clamp(30px,6vw,50px);letter-spacing:-.05em;display:block;color:var(--mint)}.decision strong[data-state*=Investigate],.decision strong[data-state*="not ship"]{color:var(--amber)}.decision strong[data-state*="Keep"]{color:var(--accent)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.metrics article{background:#1a1a27;padding:13px;border:1px solid var(--line);border-radius:13px}.metrics b{display:block;font-size:clamp(22px,4vw,34px);letter-spacing:-.045em;margin:4px 0;color:var(--accent)}.metrics small{color:var(--muted)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted)}.barrow{display:grid;grid-template-columns:95px 1fr 70px;gap:12px;align-items:center;margin:12px 0}.track{height:14px;background:#2a2a40;border-radius:20px;overflow:hidden}.track i{display:block;height:100%;background:var(--accent);border-radius:20px}.track .b{background:var(--mint)}.error{color:#ffbba8}.error:empty{display:none}details summary{cursor:pointer;font-weight:800}section[hidden]{display:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}@media(max-width:680px){main{padding-top:22px}.metrics{grid-template-columns:repeat(2,1fr)}header{display:block}.decision{grid-template-columns:1fr}.pill{display:inline-block}.decision button{justify-self:start}.barrow{grid-template-columns:75px 1fr 62px}.row{gap:8px}}</style></head><body><main><header><div><div class="pre">PRODUCT ANALYTICS / EXPERIMENTATION</div><h1>Experiment<br>Decision Desk</h1><p class="lead">Read an A/B test without missing a broken allocation or a harmful side effect.</p></div><span class="pill">LOCAL PREVIEW • NO NETWORK</span></header>
+<section class="panel"><div class="source"><div><h2>1 · Choose data</h2><div class="row"><button data-demo="win">Checkout lift</button><button data-demo="harm">Guardrail regression</button><button data-demo="mismatch">Allocation mismatch</button><button data-demo="early">Early read</button><button data-demo="quality">Broken import</button></div></div><label>Use your own CSV<input id="file" type="file" accept=".csv,text/csv"></label></div><p id="badge" class="muted"></p></section>
+<section class="panel"><h2>2 · Apply your decision policy</h2><form id="policy" class="row"><label>Expected B (%)<input id="allocation" type="number" min=".1" max="99.9" step=".1" value="50" required></label><label>Min users per arm<input id="minN" type="number" min="1" step="1" value="500" required></label><label>Min lift (pp)<input id="mde" type="number" min="0" max="100" step=".1" value="1.0" required></label><label>Max guardrail harm (pp)<input id="harm" type="number" min="0" max="100" step=".1" value="1.5" required></label><button class="primary">Recalculate</button></form><p class="muted">Set thresholds before examining results. A higher guardrail rate is worse.</p></section><p id="error" class="error" role="alert"></p>
+<section id="results"><div class="panel decision"><div><div class="pre" id="dataset"></div><strong id="decision" aria-live="polite"></strong><p id="reason"></p></div><button type="button" id="export">Export decision note</button></div>
+<div class="metrics"><article>Assigned users<b id="users"></b><small id="usersNote"></small></article><article>Conversion lift<b id="lift"></b><small id="liftNote"></small></article><article>Guardrail change<b id="risk"></b><small id="riskNote"></small></article><article>Data health<b id="health"></b><small id="healthNote"></small></article></div>
+<div class="panel"><h2>3 · Compare experiment arms</h2><div class="barrow"><span>A · Control</span><div class="track" aria-hidden="true"><i id="barA"></i></div><b id="rateA"></b></div><div class="barrow"><span>B · Treatment</span><div class="track" aria-hidden="true"><i id="barB" class="b"></i></div><b id="rateB"></b></div><div id="armTable"></div></div>
+<div class="panel"><h2>4 · Inspect the evidence</h2><details open><summary>Segment breakdown</summary><p class="muted">Descriptive only. Segments don’t drive the release decision.</p><div id="segments"></div></details><details><summary>Rejected CSV records</summary><p id="rejectNote" class="muted"></p><div id="rejects"></div></details></div>
+<div class="panel"><details><summary>How decisions are made</summary><p>The desk compares absolute percentage-point changes with 95% Newcombe intervals. It checks the planned A/B split using a chi-square test and flags p &lt; 0.01. A ship candidate must clear the minimum lift and the guardrail limit on their respective intervals.</p><p class="muted">One row per randomized user, outcomes from the same fixed observation window. Use at a planned analysis checkpoint, not for repeated peeking. This is a portfolio demo, not an automated release approval.</p></details></div></section></main><script>'use strict';
+(function(root){
+const HEAD=['user_id','variant','converted','guardrail','segment','assigned_date'];
+function parse(csv){
+ const rows=[];let row=[],field='',quoted=false,closed=false,record=1;
+ for(let i=0;i<csv.length;i++){
+  const c=csv[i];
+  if(quoted){if(c==='"'&&csv[i+1]==='"'){field+='"';i++;}else if(c==='"'){quoted=false;closed=true;}else field+=c;}
+  else if(c===','||c==='\n'||c==='\r'){
+   row.push(field);field='';closed=false;
+   if(c!==','){if(c==='\r'&&csv[i+1]==='\n')i++;if(row.some(x=>x.trim()))rows.push({row,record});row=[];record++;}
+  }else if(closed){throw Error('Unexpected text after a closing quote in CSV record '+record+'.');}
+  else if(c==='"'){if(field!=='')throw Error('Unexpected quote in CSV record '+record+'.');quoted=true;}
+  else field+=c;
+ }
+ if(quoted)throw Error('CSV ends inside a quoted field.');
+ if(field||row.length){row.push(field);if(row.some(x=>x.trim()))rows.push({row,record});}
+ return rows;
+}
+function ingest(text){
+ if(typeof text!=='string'||!text.trim())throw Error('Choose a non-empty CSV.');
+ if(text.length>8000000)throw Error('CSV is larger than the 8 MB demo limit.');
+ const [header,...tail]=parse(text.replace(/^\uFEFF/,''));
+ if(!header)throw Error('CSV header is missing.');
+ const names=header.row.map(x=>x.trim().toLowerCase());
+ if(new Set(names).size!==names.length)throw Error('CSV column names must be unique.');
+ for(const k of HEAD.slice(0,4))if(!names.includes(k))throw Error('Missing required column: '+k);
+ const bad=[],valid=[],seen=new Set();
+ for(const {row,record} of tail){
+  const val=k=>(row[names.indexOf(k)]??'').trim();
+  const id=val('user_id'),variant=val('variant').toUpperCase(),c=val('converted'),g=val('guardrail'),date=val('assigned_date');
+  let reason='';
+  if(row.length!==names.length)reason='Wrong number of fields';
+  else if(!id)reason='Missing user ID';
+  else if(!['A','B'].includes(variant))reason='Variant must be A or B';
+  else if(!['0','1'].includes(c)||!['0','1'].includes(g))reason='Outcomes must be 0 or 1';
+  else if(date&&!validDate(date))reason='Invalid assignment date';
+  else if(seen.has(id))reason='Duplicate user ID';
+  if(reason){bad.push({record,reason});continue;}
+  seen.add(id);valid.push({id,variant,c:+c,g:+g,segment:val('segment')||'Unspecified',date});
+ }
+ return {valid,bad,total:tail.length};
+}
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s;}
+const z=1.9599639845;
+function wilson(x,n){if(!n)return [0,1];const p=x/n,d=1+z*z/n,m=(p+z*z/(2*n))/d,r=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,m-r),Math.min(1,m+r)];}
+function diff(xa,na,xb,nb){if(!na||!nb)return null;const a=xa/na,b=xb/nb,[al,au]=wilson(xa,na),[bl,bu]=wilson(xb,nb);return {value:b-a,lo:Math.max(-1,b-a-Math.hypot(b-bl,au-a)),hi:Math.min(1,b-a+Math.hypot(bu-b,a-al))};}
+function normal(x){const a=Math.abs(x),t=1/(1+.2316419*a),tail=.3989422804014327*Math.exp(-a*a/2)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>=0?1-tail:tail;}
+function summarize(rows){
+ const a={n:0,c:0,g:0},b={n:0,c:0,g:0};for(const r of rows){const v=r.variant==='A'?a:b;v.n++;v.c+=r.c;v.g+=r.g;}return {a,b};
+}
+function settings(p){
+ const v={expectedB:Number(p.expectedB??.5),minN:Number(p.minN??500),mde:Number(p.mde??.01),maxHarm:Number(p.maxHarm??.015)};
+ if(!Number.isFinite(v.expectedB)||v.expectedB<=0||v.expectedB>=1||!Number.isInteger(v.minN)||v.minN<1||!Number.isFinite(v.mde)||v.mde<0||v.mde>1||!Number.isFinite(v.maxHarm)||v.maxHarm<0||v.maxHarm>1)throw Error('Choose valid decision thresholds.');
+ return v;
+}
+function run(data,policy={}){
+ const p=settings(policy),{a,b}=summarize(data.valid),n=a.n+b.n,ea=n*(1-p.expectedB),eb=n*p.expectedB;
+ const chi=ea>=5&&eb>=5?(a.n-ea)**2/ea+(b.n-eb)**2/eb:null;
+ const srm=chi==null?null:Math.max(0,Math.min(1,2*(1-normal(Math.sqrt(chi)))));
+ const lift=diff(a.c,a.n,b.c,b.n),harm=diff(a.g,a.n,b.g,b.n);
+ let decision='Keep testing',reason='The interval does not yet support a clear decision.';
+ if(data.bad.length){decision='Investigate';reason='Validate or remove rejected source records before approving an experiment decision.';}
+ else if(srm!==null&&srm<.01){decision='Investigate';reason='Allocation differs from plan (sample ratio mismatch). Check assignment and event logging first.';}
+ else if(a.n<p.minN||b.n<p.minN||!lift||!harm||srm===null){reason='There are not enough assigned users or expected counts for the planned checks.';}
+ else if(harm.lo>p.maxHarm){decision='Do not ship';reason='The increase in the guardrail event rate exceeds the acceptable harm threshold.';}
+ else if(lift.hi<p.mde){decision='Do not ship';reason='Even the upper confidence bound falls below the minimum worthwhile conversion lift.';}
+ else if(lift.lo>=p.mde&&harm.hi<=p.maxHarm){decision='Ship candidate';reason='The conversion lift clears the practical threshold and the guardrail stays within bounds.';}
+ else if(harm.hi>p.maxHarm){reason='The guardrail interval still allows more harm than your limit.';}
+ const segments=new Map();for(const r of data.valid){if(!segments.has(r.segment))segments.set(r.segment,[]);segments.get(r.segment).push(r);}
+ const bySegment=[...segments].sort(([a],[b])=>a.localeCompare(b)).map(([name,rows])=>({name,...summarize(rows)}));
+ return {a,b,n,srm,lift,harm,decision,reason,p,bySegment,bad:data.bad};
+}
+function demo(which){
+ const config={win:[2200,2200,.20,.25,.020,.020,false],harm:[2200,2200,.20,.25,.010,.065,false],mismatch:[2600,1400,.20,.25,.020,.020,false],early:[140,140,.20,.24,.02,.02,false],quality:[1800,1800,.20,.24,.02,.02,true]}[which];
+ if(!config)throw Error('Unknown demo.');
+ const [na,nb,ca,cb,ga,gb,q]=config;let output=[HEAD.join(',')];
+ for(const [variant,n,c,g] of [['A',na,ca,ga],['B',nb,cb,gb]]){
+  let prng=variant==='A'?2567:837;
+  const next=()=>{prng=(Math.imul(1664525,prng)+1013904223)>>>0;return prng/4294967296;};
+  for(let i=0;i<n;i++)output.push([variant+i,variant,+(next()<c),+(next()<g),i%3===0?'Desktop':'Mobile','2026-12-'+String(1+i%12).padStart(2,'0')].join(','));
+ }
+ if(q)output.push('A0,A,1,0,Desktop,2026-12-01','BAD,C,1,0,Mobile,2026-12-01');
+ return output.join('\n');
+}
+const api={ingest,run,demo,parse,wilson,diff};
+if(typeof module==='object'&&module.exports)module.exports=api;else root.Desk=api;
+})(globalThis);
+
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('en-IN');
+const rate=(x,n)=>n?(100*x/n).toFixed(2)+'%':'—';
+const pp=(x)=>x==null?'—':(x>0?'+':'')+(100*x).toFixed(2)+' pp';
+const rng=d=>d?pp(d.lo)+' to '+pp(d.hi):'—';
+let current=Desk.ingest(Desk.demo('win')), label='Checkout lift', latest;
+const names={win:'Checkout lift',harm:'Guardrail regression',mismatch:'Allocation mismatch',early:'Early read',quality:'Broken import'};
+function node(tag,txt,cls){const a=document.createElement(tag);if(txt!==null&&txt!==undefined)a.textContent=txt;if(cls)a.className=cls;return a;}
+function table(labels,items){const outer=node('div',null,'scroll');const t=node('table'), hd=node('thead'), hr=node('tr'),bd=node('tbody');for(const l of labels){const th=node('th',l);th.scope='col';hr.append(th);}hd.append(hr);for(const item of items){const r=node('tr');for(const v of item)r.append(node('td',v));bd.append(r);}t.append(hd,bd);outer.append(t);return outer;}
+function policy(){
+ const get=id=>{if($(id).value==='')throw Error('Enter all four decision thresholds.');return Number($(id).value);};
+ return {expectedB:get('allocation')/100,minN:get('minN'),mde:get('mde')/100,maxHarm:get('harm')/100};
+}
+function bar(id,value,scale){$(id).style.width=(scale?Math.max(0,Math.min(100,value/scale*100)):0)+'%';}
+function publish(){
+ let d;try{d=Desk.run(current,policy());$('error').textContent='';}catch(e){latest=null;$('results').hidden=true;$('export').disabled=true;$('error').textContent=e.message;return;}
+ latest=d;$('results').hidden=false;$('export').disabled=false;$('dataset').textContent=label;
+ $('decision').textContent=d.decision;$('decision').dataset.state=d.decision;$('reason').textContent=d.reason;
+ $('users').textContent=fmt.format(d.n);$('usersNote').textContent=fmt.format(d.a.n)+' A · '+fmt.format(d.b.n)+' B';
+ $('lift').textContent=pp(d.lift?.value);$('liftNote').textContent='95% CI  '+rng(d.lift);
+ $('risk').textContent=pp(d.harm?.value);$('riskNote').textContent='95% CI  '+rng(d.harm);
+ $('health').textContent=d.bad.length?fmt.format(d.bad.length)+' rejected':d.srm==null?'Not enough data':d.srm<.01?'Mismatch':'Allocation OK';
+ $('healthNote').textContent=d.srm==null?'Expected count < 5 in one arm':'Allocation p = '+(d.srm<.0001?'<0.0001':d.srm.toFixed(4));
+ const a=d.a.n?d.a.c/d.a.n:0,b=d.b.n?d.b.c/d.b.n:0,scale=Math.max(a,b,.05)*1.18;
+ $('rateA').textContent=rate(d.a.c,d.a.n);$('rateB').textContent=rate(d.b.c,d.b.n);bar('barA',a,scale);bar('barB',b,scale);
+ $('armTable').replaceChildren(table(['Variant','Assigned','Converted','Conversion','Guardrail events','Guardrail rate'],[['A · Control',fmt.format(d.a.n),fmt.format(d.a.c),rate(d.a.c,d.a.n),fmt.format(d.a.g),rate(d.a.g,d.a.n)],['B · Treatment',fmt.format(d.b.n),fmt.format(d.b.c),rate(d.b.c,d.b.n),fmt.format(d.b.g),rate(d.b.g,d.b.n)]]));
+ $('segments').replaceChildren(table(['Segment','Assigned A / B','Conversion A / B','Lift'],d.bySegment.map(x=>[x.name,fmt.format(x.a.n)+' / '+fmt.format(x.b.n),rate(x.a.c,x.a.n)+' / '+rate(x.b.c,x.b.n),x.a.n&&x.b.n?pp(x.b.c/x.b.n-x.a.c/x.a.n):'—'])));
+ $('rejects').replaceChildren(d.bad.length?table(['CSV record','Reason'],d.bad.slice(0,50).map(x=>[x.record,x.reason])):node('p','No invalid records in this dataset.','muted'));
+ $('rejectNote').textContent=d.bad.length>50?'Showing the first 50 rejects.':'Duplicate IDs and invalid outcomes are excluded from the counts.';
+ $('badge').textContent=fmt.format(current.total)+' source rows · '+fmt.format(d.bad.length)+' rejected';
+}
+function selectSample(key){
+ current=Desk.ingest(Desk.demo(key));label=names[key];
+ for(const b of document.querySelectorAll('[data-demo]'))b.setAttribute('aria-pressed',String(b.dataset.demo===key));
+ $('file').value='';publish();
+}
+for(const b of document.querySelectorAll('[data-demo]'))b.addEventListener('click',()=>selectSample(b.dataset.demo));
+$('policy').addEventListener('submit',e=>{e.preventDefault();publish();});
+$('file').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{if(file.size>8000000)throw Error('CSV is larger than the 8 MB demo limit.');const incoming=Desk.ingest(await file.text());current=incoming;label=file.name;for(const b of document.querySelectorAll('[data-demo]'))b.setAttribute('aria-pressed','false');publish();}
+ catch(err){$('error').textContent=err.message+' Previous analysis is unchanged.';}
+});
+$('export').addEventListener('click',()=>{
+ if(!latest)return;const d=latest,text=['EXPERIMENT DECISION DESK',label,d.decision,d.reason,'','Assigned: '+d.a.n+' A / '+d.b.n+' B','Conversion lift: '+pp(d.lift?.value)+' (95% CI '+rng(d.lift)+')','Guardrail change: '+pp(d.harm?.value)+' (95% CI '+rng(d.harm)+')','Rejected: '+d.bad.length,'','Use only at a planned analysis checkpoint. Segment breakdowns are descriptive.'].join('\n');
+ const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=node('a');a.href=url;a.download='experiment-decision.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+selectSample('win');</script></body></html>
