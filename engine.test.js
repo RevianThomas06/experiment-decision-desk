@@ -11,3 +11,11 @@ test('arm absent does not create a fake zero lift',()=>{const r=d.run(d.ingest('
 test('valid custom planned allocation is used',()=>{const ds=d.ingest(d.demo('mismatch'));assert.ok(d.run(ds).srm<.01);assert.ok(d.run(ds,{expectedB:.35}).srm>.99);});
 test('extreme rates still have bounded intervals',()=>{const i=d.diff(0,100,100,100);assert.equal(i.value,1);assert.equal(i.hi,1);assert.ok(i.lo<1&&i.lo>.90);});
 test('policy and malformed quote validation',()=>{assert.throws(()=>d.run({valid:[],bad:[]},{expectedB:1}),/thresholds/);assert.throws(()=>d.parse('a\n"b"x'),/closing quote/);});
+
+test('margins use the conservative bounds and suppress invalid splits',()=>{
+ const run=key=>d.run(d.ingest(d.demo(key)));
+ assert.equal(d.margins(run('mismatch')),null);
+ assert.ok(d.margins(run('harm')).harm<0);
+ const win=run('win');
+ assert.equal(d.margins(win).lift,win.lift.lo-win.p.mde);
+});

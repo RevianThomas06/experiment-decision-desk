@@ -1,8 +1,16 @@
 # Experiment Decision Desk
 
+<!-- release -->
+**Review a release decision.** Conversion improves by five percentage points in the example. A rise in the adverse outcome rate still blocks the rollout.
+
+![Experiment Decision Desk · Review a release decision](docs/workspace.jpg)
+
+**Try it locally**  
+Select Guardrail regression. Compare the confidence interval with the policy margins. Edit the policy to invalidate the old recommendation, then recalculate before exporting a decision note.
+
 A local-first analytics demo for deciding whether an A/B test warrants a release, more data, or investigation.
 
-## Demo previews
+## Earlier demo previews
 
 ![Checkout lift: a ship candidate with a healthy allocation and guardrail](docs/checkout-lift.png)
 

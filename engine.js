@@ -83,6 +83,10 @@ function demo(which){
  if(q)output.push('A0,A,1,0,Desktop,2026-12-01','BAD,C,1,0,Mobile,2026-12-01');
  return output.join('\n');
 }
-const api={ingest,run,demo,parse,wilson,diff};
+function margins(d){
+ if(!d.lift||!d.harm||d.decision==="Investigate")return null;
+ return {lift:d.lift.lo-d.p.mde,harm:d.p.maxHarm-d.harm.hi};
+}
+const api={margins,ingest,run,demo,parse,wilson,diff};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Desk=api;
 })(globalThis);
