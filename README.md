@@ -1,22 +1,23 @@
-# Experiment Decision Desk
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-on-dark.svg"><img src="docs/logo-on-light.svg" alt="" width="34" height="34" align="absmiddle"></picture> Experiment Decision Desk
 
 <!-- release -->
 **Review a release decision.** Conversion improves by five percentage points in the example. A rise in the adverse outcome rate still blocks the rollout.
 
-![Experiment Decision Desk · Review a release decision](docs/workspace.jpg)
+[Read the full case study](docs/case-study.md) · [Checkout lift](docs/workspace.jpg) · [Guardrail regression](docs/guardrail-regression.jpg) · [Allocation check](docs/allocation-check.jpg)
+
+[![Checkout lift](docs/workspace.jpg)](docs/workspace.jpg)
+
+The first example clears the release checks. The result sits beside the sample size, conversion change and adverse-event measure.
+
+| Guardrail regression | Allocation check |
+| --- | --- |
+| [![Guardrail regression](docs/guardrail-regression.jpg)](docs/guardrail-regression.jpg) | [![Allocation check](docs/allocation-check.jpg)](docs/allocation-check.jpg) |
+| Conversion increases by five percentage points. The adverse event rate rises by 5.32 points, which exceeds the permitted increase. | An unexpected split between variants changes the recommendation to Investigate. A promising conversion result cannot clear a questionable assignment process. |
 
 **Try it locally**  
 Select Guardrail regression. Compare the confidence interval with the policy margins. Edit the policy to invalidate the old recommendation, then recalculate before exporting a decision note.
 
 A local-first analytics demo for deciding whether an A/B test warrants a release, more data, or investigation.
-
-## Earlier demo previews
-
-![Checkout lift: a ship candidate with a healthy allocation and guardrail](docs/checkout-lift.png)
-
-![Guardrail regression: improved conversion, but the recommendation is do not ship](docs/guardrail-regression.png)
-
-Both images are static previews rendered from the project's synthetic data. Open `index.html` to switch scenarios, adjust the decision policy, load a local CSV or export a decision note.
 
 ## Why use it?
 
@@ -58,3 +59,14 @@ A ship recommendation requires the whole conversion interval to clear the practi
 ## Future scope
 
 Add a power calculator, imported experiment plans with locked thresholds, delayed outcome-maturity checks, event-level attribution and safe sequential inference where repeated looks are required.
+
+<details>
+<summary>Archive · Previous interface and walkthrough</summary>
+
+![Checkout lift: a ship candidate with a healthy allocation and guardrail](docs/checkout-lift.png)
+
+![Guardrail regression: improved conversion, but the recommendation is do not ship](docs/guardrail-regression.png)
+
+Both images are static previews rendered from the project's synthetic data. Open `index.html` to switch scenarios, adjust the decision policy, load a local CSV or export a decision note.
+
+</details>
