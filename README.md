@@ -3,7 +3,7 @@
 <!-- release -->
 **Review a release decision.** Conversion improves by five percentage points in the example. A rise in the adverse outcome rate still blocks the rollout.
 
-[Read the full case study](docs/case-study.md) · [Checkout lift](docs/workspace.jpg) · [Guardrail regression](docs/guardrail-regression.jpg) · [Allocation check](docs/allocation-check.jpg)
+[Read the full project overview](docs/project-overview.md) · [Checkout lift](docs/workspace.jpg) · [Guardrail regression](docs/guardrail-regression.jpg) · [Allocation check](docs/allocation-check.jpg)
 
 [![Checkout lift](docs/workspace.jpg)](docs/workspace.jpg)
 
